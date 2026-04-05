@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Achinos | Seaside Restaurant in Analipsi, Crete</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500;1,600&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script src="https://unpkg.com/lenis@1.1.18/dist/lenis.min.js"></script>
+
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --beige:#FBF0DA;--brown:#4E3D28;--brown-light:#6B5B45;
+  --cream:#FDF8ED;--white:#fff;--dark:#202020;--sand:#E8DCC8;
+  --gold:#C8A951;
+}
+html{font-size:16px}
+html.lenis,html.lenis body{height:auto}
+body{font-family:'Nunito',sans-serif;background:var(--beige);color:var(--dark);overflow-x:hidden}
+::selection{background:var(--brown);color:var(--beige)}
+h1,h2,h3,h4{font-family:'Cormorant Garamond',serif;font-weight:400}
+a{text-decoration:none;color:inherit}
+img{display:block;max-width:100%}
+button,input,textarea,select{font-family:inherit;border:none;background:none;outline:none}
+
+/* ===== NAV ===== */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:100;padding:24px 40px;
+  display:flex;align-items:center;justify-content:space-between;
+  transition:background .4s,padding .4s;
+}
+.nav.scrolled{padding:16px 40px;background:rgba(251,240,218,.92);backdrop-filter:blur(12px)}
+.nav-logo{
+  font-family:'Cormorant Garamond',serif;font-size:1.1rem;font-weight:600;
+  color:var(--brown);letter-spacing:.15em;text-transform:uppercase;line-height:1.2;
+}
+.nav-logo span{display:block;font-size:.7rem;font-weight:400;letter-spacing:.25em}
+.nav-right{display:flex;align-items:center;gap:20px}
+.nav-book{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--brown);color:var(--beige);
+  padding:12px 28px;border-radius:28px;
+  font-size:.7rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;
+  transition:all .3s;position:relative;overflow:hidden;
+}
+.nav-book:hover{background:var(--dark);transform:scale(1.03)}
+.burger{display:flex;flex-direction:column;gap:5px;cursor:pointer;padding:6px}
+.burger span{width:24px;height:2px;background:var(--brown);transition:.4s;border-radius:1px}
+.burger.open span:nth-child(1){transform:rotate(45deg) translate(4px,5px)}
+.burger.open span:nth-child(2){opacity:0}
+.burger.open span:nth-child(3){transform:rotate(-45deg) translate(5px,-6px)}
+.burger-label{font-size:.6rem;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--brown);text-align:center;margin-top:2px}
+
+.fullmenu{
+  position:fixed;inset:0;z-index:99;background:var(--brown);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;
+  opacity:0;pointer-events:none;transition:.5s;
+}
+.fullmenu.open{opacity:1;pointer-events:all}
+.fullmenu a{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(1.8rem,3.5vw,2.8rem);
+  color:var(--beige);font-style:italic;letter-spacing:.05em;transition:.3s;
+}
+.fullmenu a:hover{color:var(--gold)}
+
+/* ===== HERO — VIDEO/IMAGE SHRINK ON SCROLL ===== */
+.hero{position:relative;height:100vh;overflow:hidden;background:var(--beige)}
+.hero-media{
+  position:absolute;inset:20px;border-radius:20px;overflow:hidden;
+  will-change:transform;transition:border-radius .3s;
+}
+.hero-media img{width:100%;height:100%;object-fit:cover}
+.hero-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(32,32,32,0) 30%,rgba(32,32,32,.5) 100%);
+  pointer-events:none;
+}
+.hero-content{
+  position:absolute;bottom:80px;left:0;right:0;text-align:center;z-index:2;
+  padding:0 24px;
+}
+.hero-title{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(3rem,7vw,6rem);
+  font-weight:300;font-style:italic;color:var(--white);line-height:1;
+  margin-bottom:12px;letter-spacing:.02em;
+}
+.hero-sub{
+  font-size:.8rem;font-weight:400;letter-spacing:.35em;text-transform:uppercase;
+  color:rgba(255,255,255,.6);
+}
+
+/* ===== INTRO ===== */
+.intro{
+  padding:100px 48px;text-align:center;background:var(--beige);
+  max-width:900px;margin:0 auto;
+}
+.intro-tag{font-size:.6rem;letter-spacing:.5em;text-transform:uppercase;color:var(--brown-light);margin-bottom:20px}
+.intro-text{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(1.4rem,2.5vw,2rem);
+  font-weight:300;font-style:italic;line-height:1.6;color:var(--brown);
+}
+
+/* ===== FEATURE SECTIONS (Centoporte style) ===== */
+.feature{
+  display:grid;grid-template-columns:1fr 1fr;min-height:80vh;
+  background:var(--beige);
+}
+.feature.reverse{direction:rtl}
+.feature.reverse > *{direction:ltr}
+
+.feat-img-wrap{position:relative;overflow:hidden}
+.feat-img{width:100%;height:100%;object-fit:cover;min-height:500px;will-change:transform;transition:transform 1s cubic-bezier(.16,1,.3,1)}
+.feature:hover .feat-img{transform:scale(1.03)}
+
+.feat-content{
+  display:flex;flex-direction:column;justify-content:center;
+  padding:80px 64px;background:var(--beige);
+}
+.feat-tag{font-size:.6rem;letter-spacing:.45em;text-transform:uppercase;color:var(--brown-light);margin-bottom:20px}
+.feat-title{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,3.5vw,3rem);
+  font-weight:300;font-style:italic;color:var(--brown);line-height:1.2;
+  margin-bottom:20px;
+}
+.feat-desc{font-size:.88rem;line-height:1.85;color:rgba(78,61,40,.55);margin-bottom:32px}
+.feat-cta{
+  display:inline-flex;align-items:center;gap:10px;
+  background:var(--brown);color:var(--beige);
+  padding:14px 32px;border-radius:28px;
+  font-size:.68rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+  transition:all .3s;align-self:flex-start;cursor:pointer;
+}
+.feat-cta:hover{background:var(--dark);transform:scale(1.03)}
+
+/* ===== PHOTO GRID (like room gallery) ===== */
+.photo-grid{
+  padding:100px 48px;background:var(--cream);
+}
+.pg-head{text-align:center;margin-bottom:60px}
+.pg-tag{font-size:.6rem;letter-spacing:.5em;text-transform:uppercase;color:var(--brown-light);margin-bottom:16px}
+.pg-title{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3.2rem);
+  font-weight:300;font-style:italic;color:var(--brown);
+}
+.pg-grid{
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;
+  max-width:1300px;margin:0 auto;
+}
+.pg-item{
+  position:relative;overflow:hidden;border-radius:12px;
+  aspect-ratio:4/3;cursor:pointer;
+}
+.pg-item.tall{aspect-ratio:3/4;grid-row:span 2}
+.pg-img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.16,1,.3,1)}
+.pg-item:hover .pg-img{transform:scale(1.06)}
+.pg-cap{
+  position:absolute;bottom:0;left:0;right:0;padding:24px 20px;
+  background:linear-gradient(to top,rgba(32,32,32,.7),transparent);
+  transform:translateY(100%);transition:.5s cubic-bezier(.16,1,.3,1);
+}
+.pg-item:hover .pg-cap{transform:translateY(0)}
+.pg-cap-t{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-style:italic;color:var(--white)}
+
+/* ===== EXPERIENCE BANNER ===== */
+.exp-banner{
+  position:relative;height:70vh;overflow:hidden;
+}
+.exp-banner img{width:100%;height:100%;object-fit:cover;will-change:transform}
+.exp-banner-overlay{
+  position:absolute;inset:0;background:rgba(32,32,32,.35);
+  display:flex;align-items:center;justify-content:center;flex-direction:column;gap:20px;
+}
+.exp-banner-title{
+  font-family:'Cormorant Garamond',serif;font-size:clamp(2.2rem,5vw,4rem);
+  font-weight:300;font-style:italic;color:var(--white);text-align:center;
+  max-width:700px;padding:0 24px;line-height:1.25;
+}
+.exp-banner-cta{
+  padding:14px 36px;border:1px solid rgba(255,255,255,.35);border-radius:28px;
+  color:var(--white);font-size:.68rem;font-weight:600;
+  letter-spacing:.2em;text-transform:uppercase;
+  backdrop-filter:blur(8px);transition:.4s;
+}
+.exp-banner-cta:hover{background:var(--brown);border-color:var(--brown)}
+
+/* ===== STATS ROW ===== */
+.stats{
+  display:flex;justify-content:center;gap:80px;padding:80px 48px;
+  background:var(--beige);flex-wrap:wrap;
+}
+.stat{text-align:center}
+.stat-val{
+  font-family:'Cormorant Garamond',serif;font-size:3.5rem;font-weight:300;
+  color:var(--brown);line-height:1;
+}
+.stat-lbl{font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--brown-light);margin-top:8px}
+
+/* ===== RESERVATION ===== */
+.reservation{background:var(--cream);padding:100px 48px}
+.res-inner{max-width:800px;margin:0 auto}
+.res-head{text-align:center;margin-bottom:48px}
+.res-tag{font-size:.6rem;letter-spacing:.5em;text-transform:uppercase;color:var(--brown-light);margin-bottom:16px}
+.res-title{font-family:'Cormorant Garamond',serif;font-size:clamp(2rem,4vw,3rem);font-weight:300;font-style:italic;color:var(--brown)}
+.res-form{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.fg{position:relative}
+.fg.full{grid-column:1/-1}
+.fg input,.fg select,.fg textarea{
+  width:100%;padding:16px 20px;background:var(--beige);
+  border:1px solid rgba(78,61,40,.1);border-radius:12px;
+  color:var(--brown);font-size:.85rem;transition:.4s;
+}
+.fg input::placeholder,.fg textarea::placeholder{color:rgba(78,61,40,.3)}
+.fg input:focus,.fg select:focus,.fg textarea:focus{border-color:var(--brown);box-shadow:0 0 0 3px rgba(78,61,40,.06)}
+.fg select option{background:var(--beige);color:var(--brown)}
+.fg textarea{resize:vertical;min-height:90px}
+.res-submit{grid-column:1/-1;display:flex;justify-content:center;margin-top:12px}
+.res-submit button{
+  padding:16px 56px;background:var(--brown);color:var(--beige);
+  font-size:.7rem;font-weight:600;letter-spacing:.2em;text-transform:uppercase;
+  border-radius:28px;transition:.3s;cursor:pointer;
+}
+.res-submit button:hover{background:var(--dark);transform:scale(1.03)}
+
+.res-links{
+  margin-top:40px;text-align:center;
+  display:flex;justify-content:center;gap:32px;flex-wrap:wrap;
+}
+.res-links a{font-size:.78rem;color:var(--brown-light);letter-spacing:.08em;transition:.3s}
+.res-links a:hover{color:var(--brown)}
+
+/* ===== FOOTER ===== */
+.footer{
+  background:var(--brown);padding:80px 48px 40px;color:var(--beige);
+}
+.ft-top{
+  display:flex;justify-content:space-between;align-items:flex-start;
+  max-width:1100px;margin:0 auto;gap:48px;flex-wrap:wrap;
+}
+.ft-brand{max-width:300px}
+.ft-brand-name{
+  font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:400;
+  color:var(--beige);letter-spacing:.1em;margin-bottom:12px;
+}
+.ft-brand-desc{font-size:.78rem;line-height:1.8;color:rgba(251,240,218,.45)}
+.ft-col h4{
+  font-size:.6rem;letter-spacing:.3em;text-transform:uppercase;
+  color:rgba(251,240,218,.4);margin-bottom:16px;font-family:'Nunito',sans-serif;font-weight:600;
+}
+.ft-col a{display:block;font-size:.82rem;color:rgba(251,240,218,.6);margin-bottom:8px;transition:.3s}
+.ft-col a:hover{color:var(--gold)}
+.ft-bottom{
+  border-top:1px solid rgba(251,240,218,.08);margin-top:48px;padding-top:24px;
+  text-align:center;max-width:1100px;margin-left:auto;margin-right:auto;
+}
+.ft-copy{font-size:.6rem;color:rgba(251,240,218,.2);letter-spacing:.1em}
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:1024px){
+  .feature{grid-template-columns:1fr}
+  .feature.reverse{direction:ltr}
+  .feat-img{min-height:350px}
+  .feat-content{padding:48px 32px}
+  .pg-grid{grid-template-columns:1fr 1fr}
+  .pg-item.tall{grid-row:auto;aspect-ratio:4/3}
+}
+@media(max-width:768px){
+  .nav{padding:18px 20px}
+  .nav.scrolled{padding:12px 20px}
+  .nav-book span{display:none}
+  .hero-media{inset:12px;border-radius:14px}
+  .intro{padding:60px 24px}
+  .feat-content{padding:40px 24px}
+  .photo-grid{padding:60px 24px}
+  .pg-grid{grid-template-columns:1fr}
+  .stats{gap:40px;padding:60px 24px}
+  .reservation{padding:60px 24px}
+  .res-form{grid-template-columns:1fr}
+  .footer{padding:48px 24px 32px}
+  .ft-top{flex-direction:column;gap:32px}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <a href="#" class="nav-logo">ACHINOS<span>Seaside Restaurant</span></a>
+  <div class="nav-right">
+    <a href="#reservation" class="nav-book">Book Now</a>
+    <div id="burger" style="text-align:center;cursor:pointer">
+      <div class="burger"><span></span><span></span><span></span></div>
+      <div class="burger-label">Menu</div>
+    </div>
+  </div>
+</nav>
+
+<div class="fullmenu" id="fullmenu">
+  <a href="#" onclick="closeMenu()">Home</a>
+  <a href="#about" onclick="closeMenu()">Our Story</a>
+  <a href="#menu" onclick="closeMenu()">The Menu</a>
+  <a href="#gallery" onclick="closeMenu()">Gallery</a>
+  <a href="#experience" onclick="closeMenu()">Experience</a>
+  <a href="#reservation" onclick="closeMenu()">Reservation</a>
+  <a href="https://instagram.com/achinos_seaside" target="_blank">Instagram</a>
+</div>
+
+<!-- HERO — image with inset border-radius, shrinks on scroll -->
+<section class="hero" id="hero">
+  <div class="hero-media" id="heroMedia">
+    <img src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=1920&q=80" alt="Analipsi Beach, Crete">
+    <div class="hero-overlay"></div>
+  </div>
+  <div class="hero-content" id="heroContent">
+    <h1 class="hero-title">Achinos</h1>
+    <p class="hero-sub">Seaside Restaurant &middot; Analipsi, Crete</p>
+  </div>
+</section>
+
+<!-- INTRO -->
+<section class="intro" id="about">
+  <div class="intro-tag">Our Story</div>
+  <p class="intro-text">
+    Nestled directly on the golden sands of Analipsi beach in Hersonissos, Achinos is an invitation
+    to experience the Aegean with all your senses. Yannis and his dedicated team welcome you with
+    the warmth of Cretan hospitality, serving the freshest catch alongside time-honored
+    Mediterranean recipes.
+  </p>
+</section>
+
+<!-- FEATURE 1 — Octopus -->
+<section class="feature" id="menu">
+  <div class="feat-img-wrap">
+    <img class="feat-img" src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=1000&q=80" alt="Grilled Octopus">
+  </div>
+  <div class="feat-content">
+    <div class="feat-tag">Signature Dish</div>
+    <h2 class="feat-title">Grilled Octopus</h2>
+    <p class="feat-desc">Our signature chargrilled octopus, tenderized to perfection, served with capers, extra virgin olive oil, and a hint of lemon fresh from our garden. A dish that embodies the soul of the Aegean Sea.</p>
+    <a href="#reservation" class="feat-cta">Reserve a table</a>
+  </div>
+</section>
+
+<!-- FEATURE 2 — Sea Bream -->
+<section class="feature reverse">
+  <div class="feat-img-wrap">
+    <img class="feat-img" src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=1000&q=80" alt="Whole Sea Bream">
+  </div>
+  <div class="feat-content">
+    <div class="feat-tag">Chef's Selection</div>
+    <h2 class="feat-title">Whole Sea Bream</h2>
+    <p class="feat-desc">Market-fresh whole sea bream, grilled to perfection with wild Cretan oregano, sea salt, and drizzled with our family's olive oil. The catch of the day, prepared the traditional way.</p>
+    <a href="#reservation" class="feat-cta">Reserve a table</a>
+  </div>
+</section>
+
+<!-- FEATURE 3 — Cocktails -->
+<section class="feature">
+  <div class="feat-img-wrap">
+    <img class="feat-img" src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=1000&q=80" alt="Cocktails">
+  </div>
+  <div class="feat-content">
+    <div class="feat-tag">The Bar</div>
+    <h2 class="feat-title">Signature Cocktails</h2>
+    <p class="feat-desc">Aegean Spritz, Cretan Negroni, Mediterranean Mule &mdash; our bartenders craft each cocktail with local spirits and fresh ingredients. Sip and watch the waves from our beachfront bar.</p>
+    <a href="#reservation" class="feat-cta">Reserve a table</a>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats">
+  <div class="stat">
+    <div class="stat-val"><span class="ctr" data-to="100">0</span>%</div>
+    <div class="stat-lbl">Fresh Daily</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val">&starf; <span class="ctr" data-to="4.5" data-dec="1">0</span></div>
+    <div class="stat-lbl">TripAdvisor</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val">Since <span class="ctr" data-to="2020" data-yr="1">2000</span></div>
+    <div class="stat-lbl">Analipsi Beach</div>
+  </div>
+</section>
+
+<!-- PHOTO GRID -->
+<section class="photo-grid" id="gallery">
+  <div class="pg-head">
+    <div class="pg-tag">Visual Journey</div>
+    <h2 class="pg-title">Moments at Achinos</h2>
+  </div>
+  <div class="pg-grid">
+    <div class="pg-item tall">
+      <img class="pg-img" src="https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800&q=80" alt="Terrace">
+      <div class="pg-cap"><span class="pg-cap-t">The Terrace</span></div>
+    </div>
+    <div class="pg-item">
+      <img class="pg-img" src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=800&q=80" alt="Octopus">
+      <div class="pg-cap"><span class="pg-cap-t">Grilled Octopus</span></div>
+    </div>
+    <div class="pg-item">
+      <img class="pg-img" src="https://images.unsplash.com/photo-1616036740257-9449ea1f6605?w=800&q=80" alt="Sunset">
+      <div class="pg-cap"><span class="pg-cap-t">Sunset Hour</span></div>
+    </div>
+    <div class="pg-item">
+      <img class="pg-img" src="https://images.unsplash.com/photo-1514933651103-005eec06c04b?w=800&q=80" alt="Bar">
+      <div class="pg-cap"><span class="pg-cap-t">The Bar</span></div>
+    </div>
+    <div class="pg-item">
+      <img class="pg-img" src="https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=800&q=80" alt="Dining">
+      <div class="pg-cap"><span class="pg-cap-t">Fine Dining</span></div>
+    </div>
+    <div class="pg-item">
+      <img class="pg-img" src="https://images.unsplash.com/photo-1551882547-ff40c63fe5fa?w=800&q=80" alt="View">
+      <div class="pg-cap"><span class="pg-cap-t">Seaside View</span></div>
+    </div>
+    <div class="pg-item">
+      <img class="pg-img" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=800&q=80" alt="Beach">
+      <div class="pg-cap"><span class="pg-cap-t">The Beach</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE BANNER -->
+<section class="exp-banner" id="experience">
+  <img src="https://images.unsplash.com/photo-1519046904884-53103b34b206?w=1920&q=80" alt="Aegean sea" id="expImg">
+  <div class="exp-banner-overlay">
+    <h2 class="exp-banner-title">Where the Aegean becomes your table</h2>
+    <a href="#reservation" class="exp-banner-cta">Reserve your experience</a>
+  </div>
+</section>
+
+<!-- RESERVATION -->
+<section class="reservation" id="reservation">
+  <div class="res-inner">
+    <div class="res-head">
+      <div class="res-tag">Join Us</div>
+      <h2 class="res-title">Reserve Your Table</h2>
+    </div>
+    <form class="res-form" onsubmit="handleRes(event)">
+      <div class="fg"><input type="text" placeholder="Your Name" required></div>
+      <div class="fg"><input type="email" placeholder="Email Address" required></div>
+      <div class="fg"><input type="tel" placeholder="Phone Number"></div>
+      <div class="fg"><input type="date" required></div>
+      <div class="fg"><select required><option value="" disabled selected>Time</option><option>12:00</option><option>13:00</option><option>14:00</option><option>18:00</option><option>19:00</option><option>20:00</option><option>21:00</option><option>22:00</option></select></div>
+      <div class="fg"><select required><option value="" disabled selected>Guests</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6+</option></select></div>
+      <div class="fg full"><textarea placeholder="Special requests..." rows="3"></textarea></div>
+      <div class="res-submit"><button type="submit">Reserve Now</button></div>
+    </form>
+    <div class="res-links">
+      <a href="tel:+306946366485">+30 694 636 6485</a>
+      <a href="https://instagram.com/achinos_seaside" target="_blank">@achinos_seaside</a>
+      <a href="https://maps.google.com/?q=Analipsi+Hersonissos+Crete" target="_blank">Analipsi, Hersonissos</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="ft-top">
+    <div class="ft-brand">
+      <div class="ft-brand-name">Achinos</div>
+      <p class="ft-brand-desc">Seaside Restaurant on Analipsi Beach, Hersonissos, Crete. Fresh Aegean seafood, beachfront tables, and the warmth of Cretan hospitality since 2020.</p>
+    </div>
+    <div class="ft-col">
+      <h4>Navigate</h4>
+      <a href="#about">Our Story</a>
+      <a href="#menu">The Menu</a>
+      <a href="#gallery">Gallery</a>
+      <a href="#experience">Experience</a>
+    </div>
+    <div class="ft-col">
+      <h4>Contact</h4>
+      <a href="tel:+306946366485">+30 694 636 6485</a>
+      <a href="https://instagram.com/achinos_seaside" target="_blank">@achinos_seaside</a>
+      <a href="https://maps.google.com/?q=Analipsi+Hersonissos+Crete" target="_blank">Analipsi Beach, Crete</a>
+    </div>
+  </div>
+  <div class="ft-bottom">
+    <p class="ft-copy">&copy; 2025 Achinos Seaside Restaurant &mdash; All rights reserved</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+'use strict';
+gsap.registerPlugin(ScrollTrigger);
+
+// Lenis
+const lenis=new Lenis({duration:1.2,easing:t=>Math.min(1,1.001-Math.pow(2,-10*t)),touchMultiplier:2});
+lenis.on('scroll',ScrollTrigger.update);
+gsap.ticker.add(t=>lenis.raf(t*1000));
+gsap.ticker.lagSmoothing(0);
+
+// Nav scroll
+ScrollTrigger.create({onUpdate:()=>{document.getElementById('nav').classList.toggle('scrolled',window.scrollY>60)}});
+
+// Burger
+const burgerEl=document.getElementById('burger'),fm=document.getElementById('fullmenu');
+let mo=false;
+burgerEl.addEventListener('click',()=>{
+  mo=!mo;
+  burgerEl.querySelector('.burger').classList.toggle('open',mo);
+  fm.classList.toggle('open',mo);
+  burgerEl.querySelector('.burger-label').textContent=mo?'Close':'Menu';
+});
+window.closeMenu=()=>{
+  mo=false;
+  burgerEl.querySelector('.burger').classList.remove('open');
+  fm.classList.remove('open');
+  burgerEl.querySelector('.burger-label').textContent='Menu';
+};
+
+// Hero — shrink media on scroll (Centoporte signature effect)
+const heroMedia=document.getElementById('heroMedia');
+gsap.to(heroMedia,{
+  borderRadius:'40px',
+  scale:.92,
+  ease:'none',
+  scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:true}
+});
+gsap.to('#heroContent',{opacity:0,y:-30,ease:'none',scrollTrigger:{trigger:'.hero',start:'30% top',end:'60% top',scrub:true}});
+
+// Intro
+gsap.from('.intro-tag',{y:20,opacity:0,duration:.6,ease:'power2.out',scrollTrigger:{trigger:'.intro',start:'top 80%'}});
+gsap.from('.intro-text',{y:30,opacity:0,duration:.8,ease:'power2.out',scrollTrigger:{trigger:'.intro',start:'top 75%'}});
+
+// Feature sections
+document.querySelectorAll('.feature').forEach(sec=>{
+  const img=sec.querySelector('.feat-img');
+  const content=sec.querySelector('.feat-content');
+  gsap.to(img,{yPercent:-8,ease:'none',scrollTrigger:{trigger:sec,start:'top bottom',end:'bottom top',scrub:true}});
+  gsap.from(content.children,{y:30,opacity:0,stagger:.08,duration:.7,ease:'power2.out',scrollTrigger:{trigger:content,start:'top 75%'}});
+});
+
+// Stats counters
+document.querySelectorAll('.ctr').forEach(c=>{
+  const to=parseFloat(c.dataset.to),dec=c.dataset.dec,yr=c.dataset.yr;
+  ScrollTrigger.create({trigger:c,start:'top 85%',once:true,onEnter:()=>{
+    gsap.to({v:yr?2000:0},{v:to,duration:2,ease:'power2.out',onUpdate:function(){c.textContent=dec?this.targets()[0].v.toFixed(1):Math.round(this.targets()[0].v)}});
+  }});
+});
+
+// Stats row
+gsap.from('.stat',{y:30,opacity:0,stagger:.12,duration:.7,ease:'power2.out',scrollTrigger:{trigger:'.stats',start:'top 80%'}});
+
+// Photo grid
+document.querySelectorAll('.pg-item').forEach((item,i)=>{
+  gsap.from(item,{y:40,opacity:0,duration:.7,delay:i*.06,ease:'power2.out',scrollTrigger:{trigger:'.pg-grid',start:'top 80%'}});
+});
+
+// Experience banner parallax
+gsap.to('#expImg',{yPercent:15,ease:'none',scrollTrigger:{trigger:'.exp-banner',start:'top bottom',end:'bottom top',scrub:true}});
+gsap.from('.exp-banner-title',{y:30,opacity:0,duration:.8,ease:'power2.out',scrollTrigger:{trigger:'.exp-banner-overlay',start:'top 70%'}});
+
+// Reservation form
+document.querySelectorAll('.fg').forEach((g,i)=>{
+  gsap.from(g,{y:20,opacity:0,duration:.5,delay:i*.04,ease:'power2.out',scrollTrigger:{trigger:'.res-form',start:'top 85%'}});
+});
+
+// Footer
+gsap.from('.ft-top > *',{y:20,opacity:0,stagger:.1,duration:.6,ease:'power2.out',scrollTrigger:{trigger:'.footer',start:'top 90%'}});
+
+// Form
+window.handleRes=e=>{e.preventDefault();const b=e.target.querySelector('button');b.textContent='Thank you!';b.style.background='var(--gold)';setTimeout(()=>{b.textContent='Reserve Now';b.style.background='';e.target.reset()},2500)};
+
+// Smooth scroll
+document.querySelectorAll('a[href^="#"]').forEach(a=>{a.addEventListener('click',e=>{e.preventDefault();const t=document.querySelector(a.getAttribute('href'));if(t)lenis.scrollTo(t,{offset:-40});closeMenu()})});
+
+})();
+</script>
+</body>
+</html>
